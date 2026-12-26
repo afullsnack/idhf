@@ -68,3 +68,23 @@ export async function getEvents(): Promise<EventItem[]> {
 
   return docs as EventItem[]
 }
+
+/**
+ * Fetches a single published event by its slug for the public
+ * `/events/[slug]` page. Returns null when no published event matches.
+ */
+export async function getEventBySlug(slug: string): Promise<EventItem | null> {
+  const config = await configPromise
+  const payload = await getPayload({ config })
+
+  const { docs } = await payload.find({
+    collection: 'events',
+    draft: false,
+    overrideAccess: false,
+    where: { slug: { equals: slug } },
+    depth: 1,
+    limit: 1,
+  })
+
+  return (docs[0] as EventItem | undefined) ?? null
+}
