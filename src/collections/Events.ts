@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { slugField } from 'payload'
 import { admins } from '../access/admins'
 
 export const Events: CollectionConfig = {
@@ -30,6 +31,8 @@ export const Events: CollectionConfig = {
       type: 'text',
       required: true,
     },
+    // URL segment for the public event page, e.g. /events/inaugural-gala-2026.
+    slugField({ fieldToUse: 'title', position: 'sidebar' }),
     {
       name: 'category',
       type: 'select',
@@ -82,7 +85,16 @@ export const Events: CollectionConfig = {
       type: 'text',
       admin: {
         position: 'sidebar',
-        description: 'Optional link for the "Register" button. Falls back to "/events".',
+        description: 'Optional external link for registration. When set, the event page links out instead of using the built-in registration form.',
+      },
+    },
+    {
+      name: 'hideCtas',
+      type: 'checkbox',
+      label: 'Hide call-to-action buttons',
+      admin: {
+        position: 'sidebar',
+        description: 'Hide the "Register" and "Learn More" buttons on this event\'s landing page cards.',
       },
     },
     {

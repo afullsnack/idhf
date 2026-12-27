@@ -15,11 +15,9 @@ import {
   ArrowRight01Icon,
   ArrowRight02Icon,
 } from '@hugeicons/core-free-icons'
-import type { Inductee, Media } from '@/payload-types'
-
-function mediaUrl(media: (number | Media | null) | undefined): string | null {
-  return typeof media === 'object' && media ? media.url ?? null : null
-}
+import { INDUCTEES_CAROUSEL_LIMIT } from '@/constants/inductees'
+import { getInducteePhotoUrl } from '@/lib/inductee-media'
+import type { Inductee } from '@/payload-types'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -28,6 +26,7 @@ interface IInauguralSectionProps {
 }
 
 export default function InauguralSection({ inductees = [] }: IInauguralSectionProps) {
+  const carouselInductees = inductees.slice(0, INDUCTEES_CAROUSEL_LIMIT)
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [count, setCount] = useState(0)
@@ -100,12 +99,12 @@ export default function InauguralSection({ inductees = [] }: IInauguralSectionPr
 
         <Carousel
           setApi={setApi}
-          opts={{ align: 'start', loop: inductees.length > 2 }}
+          opts={{ align: 'start', loop: carouselInductees.length > 2 }}
           className="mt-10"
         >
           <CarouselContent className="-ml-3">
-            {inductees.length > 0 ? (
-              inductees.map((inductee) => (
+            {carouselInductees.length > 0 ? (
+              carouselInductees.map((inductee) => (
                 <CarouselItem
                   key={inductee.id}
                   className="basis-[85%] pl-3 sm:basis-[55%] md:basis-[46%] lg:basis-[32%]"
@@ -128,7 +127,7 @@ export default function InauguralSection({ inductees = [] }: IInauguralSectionPr
 
         <div className="mt-8 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {inductees.map((inductee, index) => (
+            {carouselInductees.map((inductee, index) => (
               <button
                 key={inductee.id}
                 type="button"
@@ -189,7 +188,7 @@ function ArrowButton({
 }
 
 function InducteeCard({ inductee }: { inductee: Inductee }) {
-  const src = mediaUrl(inductee.photo)
+  const src = getInducteePhotoUrl(inductee)
 
   return (
     <article className="group relative h-[440px] overflow-hidden rounded-3xl ring-1 ring-white/15">
@@ -260,6 +259,7 @@ function DiscoverBand() {
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Button
             size="lg"
+            nativeButton={false}
             render={<a href="/inductees" />}
             className="rounded-full bg-white text-neutral-950 hover:bg-white/90"
           >
@@ -271,6 +271,7 @@ function DiscoverBand() {
           <Button
             size="lg"
             variant="ghost"
+            nativeButton={false}
             render={<a href="/nominate" />}
             className="rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
           >

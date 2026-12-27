@@ -73,6 +73,7 @@ export interface Config {
     inductees: Inductee;
     artifacts: Artifact;
     events: Event;
+    'event-registrations': EventRegistration;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     inductees: InducteesSelect<false> | InducteesSelect<true>;
     artifacts: ArtifactsSelect<false> | ArtifactsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    'event-registrations': EventRegistrationsSelect<false> | EventRegistrationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -239,7 +241,7 @@ export interface HeroSlide {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Individuals honored in the Idoma Hall of Fame. Photos feed the hero collage on the landing page.
+ * Individuals honored in the Idoma Hall of Fame. The primary photo is required and used as the fallback image. Each inductee can have up to 4 photos.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inductees".
@@ -247,15 +249,39 @@ export interface HeroSlide {
 export interface Inductee {
   id: number;
   name: string;
-  category?: ('Culture' | 'Leadership' | 'Innovation' | 'Community Development') | null;
+  category?:
+    | (
+        | 'Paramount Traditional Rulers'
+        | 'Pioneers of Noble Feats'
+        | 'Excellence in Theology and Spiritual Leadership'
+        | 'Academia and Intellectual Achievement'
+        | 'Science, Technology, Engineering and Innovation'
+        | 'Medicine, Health and Public Health'
+        | 'Public Administration and Political Leadership'
+        | 'Military, Defence and Security'
+        | 'Diplomacy and International Service'
+        | 'Journalism, Media and Public Communication'
+        | 'Sports, Entertainment and Culture'
+        | 'Friends of Idoma'
+        | 'Lifetime Achievement'
+      )
+    | null;
+  /**
+   * Short biography snippet shown on the inductee card and read aloud.
+   */
+  shortDescription: string;
   /**
    * Year of induction.
    */
   year?: number | null;
   /**
-   * Portrait photo used in the collage.
+   * Required primary portrait. Used as the fallback image on cards, the collage, and the landing carousel.
    */
   photo: number | Media;
+  /**
+   * Optional additional photos. Combined with the primary photo, an inductee can have at most 4 photos.
+   */
+  photos?: (number | Media)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -291,6 +317,11 @@ export interface Event {
   id: number;
   title: string;
   /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
    * Used for the category chip displayed on the event card.
    */
   category?: ('Gala' | 'Education' | 'Festival' | 'Technology' | 'Community') | null;
@@ -312,9 +343,13 @@ export interface Event {
    */
   expected?: string | null;
   /**
-   * Optional link for the "Register" button. Falls back to "/events".
+   * Optional external link for registration. When set, the event page links out instead of using the built-in registration form.
    */
   registerUrl?: string | null;
+  /**
+   * Hide the "Register" and "Learn More" buttons on this event's landing page cards.
+   */
+  hideCtas?: boolean | null;
   /**
    * Background image for the event card. Falls back to a branded gradient if empty.
    */
@@ -322,6 +357,39 @@ export interface Event {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Attendee registrations captured through the public event pages.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations".
+ */
+export interface EventRegistration {
+  id: number;
+  /**
+   * The event this attendee is registering for.
+   */
+  event: number | Event;
+  attendeeName: string;
+  /**
+   * The ticket and reservation confirmation is sent here.
+   */
+  email: string;
+  phone?: string | null;
+  /**
+   * Number of tickets reserved.
+   */
+  quantity: number;
+  /**
+   * Optional message or special request from the attendee.
+   */
+  notes?: string | null;
+  /**
+   * Auto-generated code used as the attendee ticket.
+   */
+  ticketCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -370,6 +438,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'event-registrations';
+        value: number | EventRegistration;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -490,8 +562,10 @@ export interface HeroSlidesSelect<T extends boolean = true> {
 export interface InducteesSelect<T extends boolean = true> {
   name?: T;
   category?: T;
+  shortDescription?: T;
   year?: T;
   photo?: T;
+  photos?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -514,6 +588,8 @@ export interface ArtifactsSelect<T extends boolean = true> {
  */
 export interface EventsSelect<T extends boolean = true> {
   title?: T;
+  generateSlug?: T;
+  slug?: T;
   category?: T;
   featured?: T;
   description?: T;
@@ -521,10 +597,26 @@ export interface EventsSelect<T extends boolean = true> {
   venue?: T;
   expected?: T;
   registerUrl?: T;
+  hideCtas?: T;
   image?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-registrations_select".
+ */
+export interface EventRegistrationsSelect<T extends boolean = true> {
+  event?: T;
+  attendeeName?: T;
+  email?: T;
+  phone?: T;
+  quantity?: T;
+  notes?: T;
+  ticketCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

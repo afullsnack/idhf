@@ -31,16 +31,8 @@ const mainNavList = [
     href: '/inductees',
   },
   {
-    title: 'Experience',
-    href: '/experience',
-  },
-  {
     title: 'Events & Programs',
     href: '/events',
-  },
-  {
-    title: 'Resources',
-    href: '/resources',
   },
   {
     title: 'Blog',
@@ -69,6 +61,7 @@ export default function MainNavigation() {
         <div className="ml-4 hidden items-center gap-2 md:flex">
           <Button
             className="text-white! animate-none sm:animate-bounce"
+            nativeButton={false}
             render={<Link href="/donation" className="text-white no-underline!" />}
             variant="default"
           >
@@ -98,10 +91,11 @@ export default function MainNavigation() {
               {mainNavList.map((item) => (
                 <SheetClose
                   key={item.href}
+                  nativeButton={false}
                   render={
                     <Link
                       href={item.href}
-                      className="rounded-2xl px-3 py-3.5 text-base font-medium text-foreground transition-colors no-underline hover:bg-muted dark:hover:bg-muted/50"
+                      className="rounded-2xl px-3 py-3.5 text-base font-medium text-foreground transition-colors no-underline hover:bg-muted"
                     />
                   }
                 >
@@ -113,6 +107,7 @@ export default function MainNavigation() {
               <Button
                 size="lg"
                 className="w-full"
+                nativeButton={false}
                 onClick={closeMenu}
                 render={<Link href="/donation" />}
               >
@@ -170,6 +165,7 @@ function LoginButton({ className, size, onNavigate }: ILoginButtonProps) {
       className={className}
       size={size}
       variant="outline"
+      nativeButton={false}
       render={
         <Link
           href={adminLoginRoute}

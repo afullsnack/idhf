@@ -14,6 +14,7 @@ import { HeroSlides } from './collections/HeroSlides'
 import { Inductees } from './collections/Inductees'
 import { Artifacts } from './collections/Artifacts'
 import { Events } from './collections/Events'
+import { EventRegistrations } from './collections/EventRegistrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -63,7 +64,7 @@ export default buildConfig({
       titleSuffix: '- Idoma Hall of Fame',
     },
   },
-  collections: [Users, Media, HeroSlides, Inductees, Artifacts, Events],
+  collections: [Users, Media, HeroSlides, Inductees, Artifacts, Events, EventRegistrations],
 	editor: lexicalEditor({
 		features: () => {
       return [

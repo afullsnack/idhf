@@ -20,6 +20,14 @@ function mediaUrl(media: (number | Media | null) | undefined): string | null {
   return typeof media === 'object' && media ? media.url ?? null : null
 }
 
+function eventHref(event: EventItem): string {
+  return event.registerUrl || (event.slug ? `/events/${event.slug}` : '/events')
+}
+
+function detailsHref(event: EventItem): string {
+  return event.slug ? `/events/${event.slug}` : '/events'
+}
+
 const dateFmt = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: '2-digit',
@@ -146,26 +154,30 @@ function FeaturedCard({ event }: { event: EventItem }) {
             {event.expected && <MetaItem icon={UserGroupIcon} text={event.expected} label="Attendance" />}
           </div>
         )}
-        <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
-          <Button
-            size="lg"
-            render={<a href={event.registerUrl || '/events'} />}
-            className="rounded-full bg-white text-neutral-950 hover:bg-white/90"
-          >
-            Register Now
-            <span data-icon="inline-end">
-              <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.25} />
-            </span>
-          </Button>
-          <Button
-            size="lg"
-            variant="ghost"
-            render={<a href="/events" />}
-            className="rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
-          >
-            Learn More
-          </Button>
-        </div>
+        {!event.hideCtas && (
+          <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
+            <Button
+              size="lg"
+              nativeButton={false}
+              render={<a href={eventHref(event)} />}
+              className="rounded-full bg-white text-neutral-950 hover:bg-white/90"
+            >
+              Register Now
+              <span data-icon="inline-end">
+                <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2.25} />
+              </span>
+            </Button>
+            <Button
+              size="lg"
+              variant="ghost"
+              nativeButton={false}
+              render={<a href={detailsHref(event)} />}
+              className="rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
+            >
+              Learn More
+            </Button>
+          </div>
+        )}
       </div>
     </article>
   )
@@ -223,27 +235,32 @@ function EventCard({ event }: { event: EventItem }) {
           </div>
         )}
         <h3 className="text-xl leading-snug font-semibold tracking-tight group-hover:text-amber-300 transition-colors">
-          {event.title}
+          <a href={detailsHref(event)}>{event.title}</a>
         </h3>
         {event.description && (
           <p className="line-clamp-3 text-sm leading-relaxed text-white/60">{event.description}</p>
         )}
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          {event.venue && (
-            <span className="line-clamp-1 text-xs text-white/60">
-              <HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="mr-1 inline size-3.5 text-amber-300" />
-              {event.venue}
-            </span>
-          )}
-          <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-white/70 transition-colors group-hover:text-amber-300">
-            Register for Event
-            <HugeiconsIcon
-              icon={ArrowRight02Icon}
-              strokeWidth={2}
-              className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-            />
-          </span>
-        </div>
+        {!event.hideCtas && (
+          <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+            {event.venue && (
+              <span className="line-clamp-1 text-xs text-white/60">
+                <HugeiconsIcon icon={Location01Icon} strokeWidth={2} className="mr-1 inline size-3.5 text-amber-300" />
+                {event.venue}
+              </span>
+            )}
+            <a
+              href={eventHref(event)}
+              className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-white/70 transition-colors group-hover:text-amber-300"
+            >
+              Register for Event
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                strokeWidth={2}
+                className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </a>
+          </div>
+        )}
       </div>
     </article>
   )
@@ -285,6 +302,7 @@ function DontMissBand() {
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Button
             size="lg"
+            nativeButton={false}
             render={<a href="/events" />}
             className="rounded-full bg-white text-neutral-950 hover:bg-white/90"
           >
@@ -296,6 +314,7 @@ function DontMissBand() {
           <Button
             size="lg"
             variant="ghost"
+            nativeButton={false}
             render={<a href="#" />}
             className="rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
           >
