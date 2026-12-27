@@ -158,6 +158,7 @@ function FeaturedCard({ event }: { event: EventItem }) {
           <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
             <Button
               size="lg"
+              nativeButton={false}
               render={<a href={eventHref(event)} />}
               className="rounded-full bg-white text-neutral-950 hover:bg-white/90"
             >
@@ -169,6 +170,7 @@ function FeaturedCard({ event }: { event: EventItem }) {
             <Button
               size="lg"
               variant="ghost"
+              nativeButton={false}
               render={<a href={detailsHref(event)} />}
               className="rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
             >
@@ -300,6 +302,7 @@ function DontMissBand() {
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
           <Button
             size="lg"
+            nativeButton={false}
             render={<a href="/events" />}
             className="rounded-full bg-white text-neutral-950 hover:bg-white/90"
           >
@@ -311,6 +314,7 @@ function DontMissBand() {
           <Button
             size="lg"
             variant="ghost"
+            nativeButton={false}
             render={<a href="#" />}
             className="rounded-full border border-white/30 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
           >

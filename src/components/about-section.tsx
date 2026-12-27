@@ -6,13 +6,10 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/components/craft'
+import { getInducteePhotoUrl, mediaUrl } from '@/lib/inductee-media'
 import type { Artifact, Inductee, Media } from '@/payload-types'
 
 const SLIDES = 4
-
-function mediaUrl(media: (number | Media | null) | undefined): string | null {
-  return typeof media === 'object' && media ? media.url ?? null : null
-}
 
 interface IAboutSectionProps {
   inductees?: Inductee[]
@@ -95,6 +92,7 @@ function AboutCopySlide() {
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <Button
               size="lg"
+              nativeButton={false}
               render={<a href="#" />}
               className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85"
             >
@@ -106,6 +104,7 @@ function AboutCopySlide() {
             <Button
               size="lg"
               variant="ghost"
+              nativeButton={false}
               render={<a href="#" />}
               className="rounded-full border border-border bg-input/40 text-foreground hover:bg-input/70"
             >
@@ -151,7 +150,7 @@ const INDUCTEE_BADGE_INDEX = 4
 
 function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
   const photos = inductees.map((inductee) => ({
-    src: mediaUrl(inductee.photo),
+    src: getInducteePhotoUrl(inductee),
     name: inductee.name,
   }))
 
@@ -173,6 +172,7 @@ function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               size="lg"
+              nativeButton={false}
               render={<a href="/inductees" />}
               className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85"
             >
@@ -184,6 +184,7 @@ function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
             <Button
               size="lg"
               variant="ghost"
+              nativeButton={false}
               render={<a href="/nominate" />}
               className="rounded-full border border-border bg-input/40 text-foreground hover:bg-input/70"
             >
@@ -251,6 +252,7 @@ function ArtifactsSlide({ artifacts }: { artifacts: Artifact[] }) {
           <div className="flex flex-wrap items-center gap-3">
             <Button
               size="lg"
+              nativeButton={false}
               render={<a href="#" />}
               className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85"
             >

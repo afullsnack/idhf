@@ -80,6 +80,7 @@ export default function EventRegistrationForm({ event }: IEventRegistrationFormP
         </p>
         <Button
           size="lg"
+          nativeButton={false}
           render={<a href={event.registerUrl} target="_blank" rel="noopener noreferrer" />}
           className="mt-6 rounded-full bg-white text-neutral-950 hover:bg-white/90"
         >

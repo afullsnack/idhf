@@ -241,7 +241,7 @@ export interface HeroSlide {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Individuals honored in the Idoma Hall of Fame. Photos feed the hero collage on the landing page.
+ * Individuals honored in the Idoma Hall of Fame. The primary photo is required and used as the fallback image. Each inductee can have up to 4 photos.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inductees".
@@ -249,15 +249,39 @@ export interface HeroSlide {
 export interface Inductee {
   id: number;
   name: string;
-  category?: ('Culture' | 'Leadership' | 'Innovation' | 'Community Development') | null;
+  category?:
+    | (
+        | 'Paramount Traditional Rulers'
+        | 'Pioneers of Noble Feats'
+        | 'Excellence in Theology and Spiritual Leadership'
+        | 'Academia and Intellectual Achievement'
+        | 'Science, Technology, Engineering and Innovation'
+        | 'Medicine, Health and Public Health'
+        | 'Public Administration and Political Leadership'
+        | 'Military, Defence and Security'
+        | 'Diplomacy and International Service'
+        | 'Journalism, Media and Public Communication'
+        | 'Sports, Entertainment and Culture'
+        | 'Friends of Idoma'
+        | 'Lifetime Achievement'
+      )
+    | null;
+  /**
+   * Short biography snippet shown on the inductee card and read aloud.
+   */
+  shortDescription: string;
   /**
    * Year of induction.
    */
   year?: number | null;
   /**
-   * Portrait photo used in the collage.
+   * Required primary portrait. Used as the fallback image on cards, the collage, and the landing carousel.
    */
   photo: number | Media;
+  /**
+   * Optional additional photos. Combined with the primary photo, an inductee can have at most 4 photos.
+   */
+  photos?: (number | Media)[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -538,8 +562,10 @@ export interface HeroSlidesSelect<T extends boolean = true> {
 export interface InducteesSelect<T extends boolean = true> {
   name?: T;
   category?: T;
+  shortDescription?: T;
   year?: T;
   photo?: T;
+  photos?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

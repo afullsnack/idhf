@@ -1,6 +1,16 @@
 import configPromise from '@payload-config'
+import { INDUCTEES_CAROUSEL_LIMIT, INDUCTEES_PAGE_SIZE } from '@/constants/inductees'
 import type { Artifact, Event as EventItem, HeroSlide, Inductee } from '@/payload-types'
 import { getPayload } from 'payload'
+
+export type InducteesPageResult = {
+  docs: Inductee[]
+  totalDocs: number
+  totalPages: number
+  page: number
+  hasNextPage: boolean
+  hasPrevPage: boolean
+}
 
 export async function getHeroSlides(): Promise<HeroSlide[]> {
   const config = await configPromise
@@ -29,10 +39,52 @@ export async function getInductees(): Promise<Inductee[]> {
     sort: '-createdAt',
     depth: 1,
     pagination: false,
-    limit: 12,
+    limit: INDUCTEES_CAROUSEL_LIMIT,
   })
 
   return docs as Inductee[]
+}
+
+/**
+ * Paginated inductees for `/inductees`. Page size is `INDUCTEES_PAGE_SIZE`
+ * unless `limit` is passed.
+ */
+export async function getInducteesPage(options?: {
+  page?: number
+  limit?: number
+}): Promise<InducteesPageResult> {
+  const config = await configPromise
+  const payload = await getPayload({ config })
+  const limit = options?.limit ?? INDUCTEES_PAGE_SIZE
+  let page = Math.max(1, options?.page ?? 1)
+
+  const findPage = (pageNumber: number) =>
+    payload.find({
+      collection: 'inductees',
+      draft: false,
+      overrideAccess: false,
+      sort: '-createdAt',
+      depth: 1,
+      limit,
+      page: pageNumber,
+      pagination: true,
+    })
+
+  let result = await findPage(page)
+
+  if (page > result.totalPages && result.totalPages > 0) {
+    page = result.totalPages
+    result = await findPage(page)
+  }
+
+  return {
+    docs: result.docs as Inductee[],
+    totalDocs: result.totalDocs,
+    totalPages: result.totalPages,
+    page: result.page ?? page,
+    hasNextPage: result.hasNextPage,
+    hasPrevPage: result.hasPrevPage,
+  }
 }
 
 export async function getArtifacts(): Promise<Artifact[]> {

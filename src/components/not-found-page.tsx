@@ -21,10 +21,10 @@ export default function NotFoundContent() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3">
-          <Button size="lg" render={<Link href="/" />}>
+          <Button size="lg" nativeButton={false} render={<Link href="/" />}>
             Back to Home
           </Button>
-          <Button size="lg" variant="outline" render={<Link href="/donation" />}>
+          <Button size="lg" variant="outline" nativeButton={false} render={<Link href="/donation" />}>
             Support Us
           </Button>
         </div>
