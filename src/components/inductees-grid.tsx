@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/pagination'
 import { InducteeCard } from '@/components/inductee-card'
 import { InducteeDetailDialog } from '@/components/inductee-detail-dialog'
+import { useInducteeBio } from '@/hooks/use-inductee-bio'
 import { INDUCTEES_PAGE_SIZE } from '@/constants/inductees'
 import { Search } from 'lucide-react'
 
@@ -83,6 +84,11 @@ export function InducteesGrid({
   )
   const [localPage, setLocalPage] = useState(1)
   const [selectedInductee, setSelectedInductee] = useState<Inductee | null>(null)
+  const { warmup } = useInducteeBio()
+
+  useEffect(() => {
+    warmup()
+  }, [warmup])
 
   const categories = useMemo(
     () =>

@@ -3,24 +3,28 @@
  * Clips are cached as ArrayBuffers and copied out to the main thread.
  */
 
+import { KOKORO_MODELS, type KokoroModelSize } from '@/lib/kokoro-models'
 import type { KokoroWorkerRequest, KokoroWorkerResponse } from '@/lib/kokoro-tts-protocol'
 import { KokoroTTS } from 'kokoro-js'
 
-const MODEL_ID = 'onnx-community/Kokoro-82M-v1.0-ONNX'
 const VOICE = 'af_heart'
 
 let ttsInstance: KokoroTTS | null = null
 let ttsPromise: Promise<KokoroTTS> | null = null
+let loadedSize: KokoroModelSize | null = null
 const clipCache = new Map<string, ArrayBuffer>()
 let queue: Promise<void> = Promise.resolve()
 
-async function getTTS(): Promise<KokoroTTS> {
-  if (ttsInstance) return ttsInstance
-  if (ttsPromise) return ttsPromise
+async function getTTS(size: KokoroModelSize): Promise<KokoroTTS> {
+  if (ttsInstance && loadedSize === size) return ttsInstance
+  if (ttsPromise && loadedSize === size) return ttsPromise
 
-  ttsPromise = KokoroTTS.from_pretrained(MODEL_ID, {
-    dtype: 'q8',
-    device: 'wasm',
+  const profile = KOKORO_MODELS[size]
+  loadedSize = size
+  ttsInstance = null
+  ttsPromise = KokoroTTS.from_pretrained(profile.id, {
+    dtype: profile.dtype,
+    device: profile.device,
   }).then((tts) => {
     ttsInstance = tts
     return tts
@@ -40,23 +44,24 @@ function send(message: KokoroWorkerResponse, transfer?: Transferable[]) {
 async function handle(message: KokoroWorkerRequest) {
   try {
     if (message.type === 'warmup') {
-      await getTTS()
-      send({ type: 'ready', requestId: message.requestId })
+      await getTTS(message.size)
+      send({ type: 'ready', requestId: message.requestId, size: message.size })
       return
     }
 
-    const cached = clipCache.get(message.key)
+    const cacheKey = `${message.size}:${message.key}`
+    const cached = clipCache.get(cacheKey)
     if (cached) {
       const copy = cached.slice(0)
       send({ type: 'clip', requestId: message.requestId, key: message.key, buffer: copy }, [copy])
       return
     }
 
-    const tts = await getTTS()
+    const tts = await getTTS(message.size)
     const audio = await tts.generate(message.text, { voice: VOICE })
     const blob = audio.toBlob()
     const buffer = await blob.arrayBuffer()
-    clipCache.set(message.key, buffer.slice(0))
+    clipCache.set(cacheKey, buffer.slice(0))
     send({ type: 'clip', requestId: message.requestId, key: message.key, buffer }, [buffer])
   } catch (error) {
     const messageText = error instanceof Error ? error.message : 'TTS worker failed'
