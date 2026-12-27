@@ -10,7 +10,8 @@
  * - caches WAV blobs on the main thread for instant replay
  * - plays/pauses HTMLAudioElement
  *
- * Hover/focus still prefetches so the first click is more likely cache-hot.
+ * `/inductees` warms the worker + model on first paint. Hover/focus/click
+ * then only generate (or replay) the clip.
  */
 
 import { useCallback, useSyncExternalStore } from 'react'
@@ -79,7 +80,6 @@ function generateClip(id: number, text: string): Promise<Blob | null> {
 
 function preload(id: number, text: string) {
   if (!text || !isTtsRuntime()) return
-  warmupTtsWorker()
   void generateClip(id, text)
 }
 
@@ -193,6 +193,7 @@ export function useInducteeBio() {
     inducteeId: playback.inducteeId,
     speak: useCallback((id: number, text: string) => speak(id, text), []),
     playOrToggle: useCallback((id: number, text: string) => playOrToggle(id, text), []),
+    warmup: useCallback(() => warmupTtsWorker(), []),
     preload: useCallback((id: number, text: string) => preload(id, text), []),
     stop: useCallback(() => stopPlayback(), []),
     pause: useCallback(() => pausePlayback(), []),

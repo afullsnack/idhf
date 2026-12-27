@@ -1,5 +1,6 @@
 'use client'
 
+import { ACTIVE_KOKORO_MODEL_SIZE } from '@/lib/kokoro-models'
 import type { KokoroWorkerRequest, KokoroWorkerResponse } from '@/lib/kokoro-tts-protocol'
 
 type Pending = {
@@ -73,18 +74,24 @@ function post(
 
   return new Promise((resolve, reject) => {
     pending.set(requestId, { resolve, reject })
+    const size = ACTIVE_KOKORO_MODEL_SIZE
     const payload: KokoroWorkerRequest =
       message.type === 'warmup'
-        ? { type: 'warmup', requestId }
-        : { type: 'generate', requestId, key: message.key, text: message.text }
+        ? { type: 'warmup', requestId, size }
+        : { type: 'generate', requestId, key: message.key, text: message.text, size }
     instance.postMessage(payload)
   })
 }
 
-/** Start loading the Kokoro model in the worker without generating audio. */
+let warmupStarted = false
+
+/** Start the worker and load the Kokoro model without generating audio. */
 export function warmupTtsWorker(): void {
-  if (!isTtsRuntime()) return
-  void post({ type: 'warmup' }).catch(() => undefined)
+  if (!isTtsRuntime() || warmupStarted) return
+  warmupStarted = true
+  void post({ type: 'warmup' }).catch(() => {
+    warmupStarted = false
+  })
 }
 
 /** Generate (or return a cached) WAV blob on the worker thread. */
