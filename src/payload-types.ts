@@ -271,6 +271,24 @@ export interface Inductee {
    */
   shortDescription: string;
   /**
+   * Full autobiography shown on the inductee profile page.
+   */
+  biography?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Year of induction.
    */
   year?: number | null;
@@ -563,6 +581,7 @@ export interface InducteesSelect<T extends boolean = true> {
   name?: T;
   category?: T;
   shortDescription?: T;
+  biography?: T;
   year?: T;
   photo?: T;
   photos?: T;

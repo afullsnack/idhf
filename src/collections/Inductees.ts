@@ -86,6 +86,13 @@ export const Inductees: CollectionConfig = {
       },
     },
     {
+      name: 'biography',
+      type: 'richText',
+      admin: {
+        description: 'Full autobiography shown on the inductee profile page.',
+      },
+    },
+    {
       name: 'year',
       type: 'number',
       admin: {

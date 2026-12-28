@@ -9,6 +9,7 @@ import * as migration_20261226_121000_inductees_short_description_text from './2
 import * as migration_20261226_121500_inductees_category_enum_extend from './20261226_121500_inductees_category_enum_extend';
 import * as migration_20261226_122000_inductees_version_category_enum from './20261226_122000_inductees_version_category_enum';
 import * as migration_20261227_124416_inductees_additional_photos from './20261227_124416_inductees_additional_photos';
+import * as migration_20261228_193200_inductees_biography from './20261228_193200_inductees_biography';
 
 export const migrations = [
   {
@@ -65,5 +66,10 @@ export const migrations = [
     up: migration_20261227_124416_inductees_additional_photos.up,
     down: migration_20261227_124416_inductees_additional_photos.down,
     name: '20261227_124416_inductees_additional_photos'
+  },
+  {
+    up: migration_20261228_193200_inductees_biography.up,
+    down: migration_20261228_193200_inductees_biography.down,
+    name: '20261228_193200_inductees_biography',
   },
 ];
