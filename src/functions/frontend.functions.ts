@@ -68,6 +68,11 @@ export async function getInducteesPage(options?: {
       limit,
       page: pageNumber,
       pagination: true,
+      where: {
+        _status: {
+          not_equals: 'draft',
+        },
+      },
     })
 
   let result = await findPage(page)
@@ -84,6 +89,29 @@ export async function getInducteesPage(options?: {
     page: result.page ?? page,
     hasNextPage: result.hasNextPage,
     hasPrevPage: result.hasPrevPage,
+  }
+}
+
+export async function getInducteeById(id: string): Promise<Inductee | null> {
+  const numericId = Number.parseInt(id, 10)
+  if (!Number.isInteger(numericId) || numericId < 1) return null
+
+  const config = await configPromise
+  const payload = await getPayload({ config })
+
+  try {
+    const doc = await payload.findByID({
+      collection: 'inductees',
+      id: numericId,
+      draft: false,
+      overrideAccess: false,
+      depth: 1,
+    })
+
+    if (!doc || (doc._status && doc._status !== 'published')) return null
+    return doc as Inductee
+  } catch {
+    return null
   }
 }
 

@@ -141,27 +141,17 @@ describe('InducteesGrid', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Inductee 12' })).toBeTruthy()
   })
 
-  it('opens a details dialog when an inductee card is clicked', async () => {
+  it('links an inductee card to the profile page', () => {
     render(<InducteesGrid inductees={inductees} />)
 
-    await user.click(
-      screen.getByRole('button', { name: 'View details for Prelate Oliver Aba' }),
-    )
-
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('heading', { name: 'Prelate Oliver Aba' })).toBeTruthy()
-    expect(within(dialog).getByText(/First Idoma Methodist Prelate/)).toBeTruthy()
-    expect(
-      within(dialog).getByRole('button', { name: /Listen to bio of Prelate Oliver Aba/ }),
-    ).toBeTruthy()
+    const cardLink = screen.getByRole('link', { name: 'View details for Prelate Oliver Aba' })
+    expect(cardLink.getAttribute('href')).toBe('/inductees/2')
   })
 
-  it('opens a details dialog from the Read more button', async () => {
+  it('links the Read more button to the profile page', () => {
     render(<InducteesGrid inductees={inductees} />)
 
-    await user.click(screen.getByRole('button', { name: 'Read more about Prelate Oliver Aba' }))
-
-    const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).getByRole('heading', { name: 'Prelate Oliver Aba' })).toBeTruthy()
+    const readMore = screen.getByRole('link', { name: 'Read more about Prelate Oliver Aba' })
+    expect(readMore.getAttribute('href')).toBe('/inductees/2')
   })
 })
