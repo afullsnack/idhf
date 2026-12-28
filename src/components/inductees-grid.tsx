@@ -23,7 +23,6 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination'
 import { InducteeCard } from '@/components/inductee-card'
-import { InducteeDetailDialog } from '@/components/inductee-detail-dialog'
 import { useInducteeBio } from '@/hooks/use-inductee-bio'
 import { INDUCTEES_PAGE_SIZE } from '@/constants/inductees'
 import { Search } from 'lucide-react'
@@ -83,7 +82,6 @@ export function InducteesGrid({
     sortOptions[0].value,
   )
   const [localPage, setLocalPage] = useState(1)
-  const [selectedInductee, setSelectedInductee] = useState<Inductee | null>(null)
   const { warmup } = useInducteeBio()
 
   useEffect(() => {
@@ -257,21 +255,9 @@ export function InducteesGrid({
         <>
           <div className="mx-auto mt-8 grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
             {paginated.map((inductee) => (
-              <InducteeCard
-                key={inductee.id}
-                inductee={inductee}
-                onOpenDetails={setSelectedInductee}
-              />
+              <InducteeCard key={inductee.id} inductee={inductee} detailsEnabled />
             ))}
           </div>
-
-          <InducteeDetailDialog
-            inductee={selectedInductee}
-            open={selectedInductee != null}
-            onOpenChange={(open) => {
-              if (!open) setSelectedInductee(null)
-            }}
-          />
 
           <div className="mt-8 flex flex-col items-center gap-4">
             <p className="text-sm text-muted-foreground">

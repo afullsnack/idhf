@@ -131,3 +131,33 @@
     @apply font-sans;
   }
 }
+
+/* Desktop About Us: pin 4 slides and pan horizontally as the page scrolls. */
+@keyframes about-pin-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-300vw, 0, 0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .about-pin {
+    view-timeline-name: --about-pin;
+    view-timeline-axis: block;
+  }
+
+  .about-track {
+    animation: about-pin-x linear both;
+    animation-timeline: --about-pin;
+    animation-range: entry 100% exit 0%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .about-track {
+    animation: none;
+    transform: none;
+  }
+}

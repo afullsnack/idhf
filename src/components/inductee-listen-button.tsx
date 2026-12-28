@@ -24,16 +24,20 @@ export function InducteeListenButton({ inductee, className }: InducteeListenButt
   const label = isLoading
     ? 'Loading audio'
     : isPlaying
-      ? 'Playing biography'
+      ? 'Playing bio'
       : isPaused
-        ? 'Resume biography'
-        : 'Listen to biography'
+        ? 'Resume bio'
+        : 'Listen to bio'
 
   return (
     <Button
       type="button"
       variant={isActive ? 'default' : 'outline'}
-      className={cn('w-full', isActive && 'disabled:opacity-100', className)}
+      className={cn(
+        'min-w-0 w-full shrink overflow-hidden',
+        isActive && 'disabled:opacity-100',
+        className,
+      )}
       disabled={!bio || isLoading}
       aria-label={`${label} of ${inductee.name}`}
       aria-pressed={isPlaying}
@@ -56,7 +60,7 @@ export function InducteeListenButton({ inductee, className }: InducteeListenButt
       ) : (
         <HugeiconsIcon icon={Speaker01Icon} strokeWidth={2} data-icon="inline-start" />
       )}
-      {label}
+      <span className="min-w-0 truncate">{label}</span>
     </Button>
   )
 }
