@@ -178,21 +178,16 @@ function AboutCopySlide() {
 
 /* ---------------------------------- Slide 2 ---------------------------------- */
 
-const INDUCTEE_LAYOUT = [
-  'col-span-1 row-span-2',
-  'col-span-2 row-span-1',
-  'col-span-2 row-span-1',
-  'col-span-1 row-span-1',
-  'col-span-1 row-span-1',
-  'col-span-1 row-span-1',
-]
-const INDUCTEE_BADGE_INDEX = 4
+const INDUCTEE_GRID_SIZE = 9
+const INDUCTEE_BADGE_INDEX = 7
 
 function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
-  const photos = inductees.map((inductee) => ({
-    src: getInducteePhotoUrl(inductee),
-    name: inductee.name,
-  }))
+  const photos = inductees
+    .filter((inductee) => inductee._status !== 'draft')
+    .map((inductee) => ({
+      src: getInducteePhotoUrl(inductee),
+      name: inductee.name,
+    }))
 
   return (
     <div className={slideShellClass()}>
@@ -234,12 +229,13 @@ function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
         </div>
 
         <div className="grid h-[280px] grid-cols-3 grid-rows-3 gap-3 sm:h-[360px] sm:gap-4 lg:h-[480px]">
-          {INDUCTEE_LAYOUT.map((span, i) => {
-            const photo = photos.length > 0 ? photos[i % photos.length] : undefined
+          {Array.from({ length: INDUCTEE_GRID_SIZE }, (_, i) => {
             if (i === INDUCTEE_BADGE_INDEX) {
-              return <StatBadge key="badge" className={span} value="50+" label="Legends honored" />
+              return <StatBadge key="badge" className="min-h-0" value="50+" label="Legends honored" />
             }
-            return <CollageTile key={i} className={span} src={photo?.src} name={photo?.name} />
+            const photoIndex = i > INDUCTEE_BADGE_INDEX ? i - 1 : i
+            const photo = photos[photoIndex]
+            return <CollageTile key={i} className="min-h-0" src={photo?.src} name={photo?.name} />
           })}
         </div>
       </div>
@@ -322,7 +318,7 @@ function CollageTile({
   return (
     <div
       className={cn(
-        'group relative min-h-0 overflow-hidden rounded-2xl ring-1 ring-border',
+        'group relative min-h-0 overflow-hidden rounded-md ring-1 ring-border',
         className,
       )}
     >
@@ -353,7 +349,7 @@ function StatBadge({ className, value, label }: { className: string; value: stri
   return (
     <div
       className={cn(
-        'relative flex min-h-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl bg-neutral-950 p-4 text-center',
+        'relative flex min-h-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-md bg-neutral-950 p-4 text-center',
         className,
       )}
     >
