@@ -1,7 +1,7 @@
 'use client'
 
-import { useRef } from 'react'
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from 'motion/react'
+import { useEffect, useRef, type RefObject } from 'react'
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowRight01Icon, ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
@@ -9,7 +9,14 @@ import { cn } from '@/components/craft'
 import { getInducteePhotoUrl, mediaUrl } from '@/lib/inductee-media'
 import type { Artifact, Inductee, Media } from '@/payload-types'
 
-const SLIDES = 4
+const DESKTOP_QUERY = '(min-width: 1024px)'
+
+function slideShellClass(className?: string) {
+  return cn(
+    'relative flex min-h-svh w-full shrink-0 items-center overflow-hidden py-16 lg:h-full lg:min-h-0 lg:w-screen lg:py-0',
+    className,
+  )
+}
 
 interface IAboutSectionProps {
   inductees?: Inductee[]
@@ -18,33 +25,66 @@ interface IAboutSectionProps {
 
 export default function AboutSection({ inductees = [], artifacts = [] }: IAboutSectionProps) {
   const ref = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start start', 'end end'],
-  })
+  const statsSlideRef = useRef<HTMLDivElement>(null)
+  const scrollYProgress = useMotionValue(0)
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 26, restDelta: 0.001 })
-  const x = useTransform(smooth, [0, 1], ['0vw', `${-(SLIDES - 1) * 100}vw`])
   const statsFade = useTransform(smooth, [0.72, 0.82], [0, 1])
   const statsY = useTransform(smooth, [0.72, 0.82], [56, 0])
   const pathProgress = useTransform(smooth, [0.8, 0.96], [0, 1])
   const hintFade = useTransform(smooth, [0.94, 1], [0, 1])
 
+  useEffect(() => {
+    const section = ref.current
+    if (!section) return
+
+    const apply = () => {
+      const desktop = window.matchMedia(DESKTOP_QUERY).matches
+      let next = 0
+      if (desktop) {
+        const total = section.offsetHeight - window.innerHeight
+        next = total <= 0 ? 0 : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / total))
+      } else {
+        const slide = statsSlideRef.current
+        if (slide) {
+          const { top, height } = slide.getBoundingClientRect()
+          const start = window.innerHeight * 0.92
+          const end = Math.min(window.innerHeight * 0.2, height * 0.35)
+          const local = Math.min(1, Math.max(0, (start - top) / Math.max(1, start - end)))
+          next = 0.72 + local * 0.28
+        }
+      }
+      if (Math.abs(scrollYProgress.get() - next) > 0.0001) scrollYProgress.set(next)
+    }
+
+    apply()
+    window.addEventListener('scroll', apply, { passive: true })
+    window.addEventListener('resize', apply)
+    return () => {
+      window.removeEventListener('scroll', apply)
+      window.removeEventListener('resize', apply)
+    }
+  }, [scrollYProgress])
+
   return (
-    <section ref={ref} className="not-prose relative h-[400vh] bg-background">
-      <div className="sticky top-0 flex h-dvh items-center overflow-hidden">
-        <motion.div style={{ x }} className="flex h-full will-change-transform">
+    <section
+      ref={ref}
+      className="about-pin not-prose relative h-[400vh] bg-background max-lg:h-auto max-lg:overflow-x-hidden"
+    >
+      <div className="sticky top-0 flex h-dvh w-full items-center overflow-hidden max-lg:static max-lg:h-auto max-lg:overflow-visible">
+        <div className="about-track flex h-full w-[400vw] will-change-transform max-lg:w-full max-lg:flex-col lg:flex-row lg:flex-nowrap">
           <AboutCopySlide />
           <InducteesSlide inductees={inductees} />
           <ArtifactsSlide artifacts={artifacts} />
           <StatsSlide
+            slideRef={statsSlideRef}
             pathProgress={pathProgress}
             statsFade={statsFade}
             statsY={statsY}
             hintFade={hintFade}
           />
-        </motion.div>
+        </div>
 
-        <div className="absolute right-0 bottom-0 left-0 h-1 bg-muted">
+        <div className="absolute right-0 bottom-0 left-0 hidden h-1 bg-muted lg:block">
           <motion.div style={{ scaleX: smooth }} className="h-full origin-left bg-primary" />
         </div>
       </div>
@@ -66,7 +106,7 @@ function SlideLabel({ index, title }: { index: string; title: string }) {
 
 function AboutCopySlide() {
   return (
-    <div className="relative flex h-full w-screen shrink-0 items-center overflow-hidden">
+    <div className={slideShellClass()}>
       <SlideLabel index="01" title="About Us" />
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="flex flex-col gap-6">
@@ -155,7 +195,7 @@ function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
   }))
 
   return (
-    <div className="relative flex h-full w-screen shrink-0 items-center overflow-hidden">
+    <div className={slideShellClass()}>
       <SlideLabel index="02" title="Inductees" />
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="flex flex-col gap-5">
@@ -193,7 +233,7 @@ function InducteesSlide({ inductees }: { inductees: Inductee[] }) {
           </div>
         </div>
 
-        <div className="grid h-[480px] grid-cols-3 grid-rows-3 gap-4">
+        <div className="grid h-[280px] grid-cols-3 grid-rows-3 gap-3 sm:h-[360px] sm:gap-4 lg:h-[480px]">
           {INDUCTEE_LAYOUT.map((span, i) => {
             const photo = photos.length > 0 ? photos[i % photos.length] : undefined
             if (i === INDUCTEE_BADGE_INDEX) {
@@ -225,10 +265,10 @@ function ArtifactsSlide({ artifacts }: { artifacts: Artifact[] }) {
   }))
 
   return (
-    <div className="relative flex h-full w-screen shrink-0 items-center overflow-hidden">
+    <div className={slideShellClass()}>
       <SlideLabel index="03" title="Artifacts" />
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
-        <div className="grid h-[560px] grid-cols-3 grid-rows-4 gap-4">
+        <div className="grid h-[320px] grid-cols-3 grid-rows-4 gap-3 sm:h-[420px] sm:gap-4 lg:h-[560px]">
           {ARTIFACT_LAYOUT.map((span, i) => {
             const image = images.length > 0 ? images[i % images.length] : undefined
             if (i === ARTIFACT_BADGE_INDEX) {
@@ -333,19 +373,75 @@ function StatBadge({ className, value, label }: { className: string; value: stri
 
 /* ---------------------------------- Slide 4 ---------------------------------- */
 
+const IMPACT_PATH_H = 'M60,120 C180,30 320,210 460,120 C600,30 740,210 880,120 C950,95 1010,100 1040,120'
+const IMPACT_PATH_V = 'M40,12 C8,70 72,120 40,176 C8,232 64,280 40,328'
+
+function ImpactFlowPath({
+  id,
+  d,
+  pathProgress,
+  start,
+  end,
+  viewBox,
+  className,
+}: {
+  id: string
+  d: string
+  pathProgress: MotionValue<number>
+  start: { x: number; y: number }
+  end: { x: number; y: number }
+  viewBox: string
+  className?: string
+}) {
+  return (
+    <svg viewBox={viewBox} className={className} fill="none" aria-hidden>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2={start.x === end.x ? '0' : '1'} y2={start.x === end.x ? '1' : '0'}>
+          <stop offset="0%" stopColor="#f0b429" />
+          <stop offset="100%" stopColor="#d97706" />
+        </linearGradient>
+      </defs>
+      <path d={d} stroke="#fcd34d" strokeOpacity="0.18" strokeWidth="2" strokeDasharray="2 10" />
+      <motion.path
+        d={d}
+        stroke={`url(#${id})`}
+        strokeWidth="3"
+        strokeLinecap="round"
+        style={{ pathLength: pathProgress }}
+      />
+      <motion.g style={{ opacity: pathProgress }}>
+        <circle cx={start.x} cy={start.y} r="5" fill="#fcd34d" />
+        <motion.circle
+          cx={end.x}
+          cy={end.y}
+          r="7"
+          fill="#fbbf24"
+          animate={{ scale: [1, 1.7], opacity: [0.9, 0.2] }}
+          transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
+        />
+      </motion.g>
+    </svg>
+  )
+}
+
 function StatsSlide({
+  slideRef,
   pathProgress,
   statsFade,
   statsY,
   hintFade,
 }: {
+  slideRef: RefObject<HTMLDivElement | null>
   pathProgress: MotionValue<number>
   statsFade: MotionValue<number>
   statsY: MotionValue<number>
   hintFade: MotionValue<number>
 }) {
   return (
-    <div className="relative flex h-full w-screen shrink-0 items-center overflow-hidden bg-neutral-950 text-white">
+    <div
+      ref={slideRef}
+      className={slideShellClass('bg-neutral-950 text-white max-lg:min-h-0 max-lg:overflow-visible max-lg:py-20')}
+    >
       <div
         className="absolute inset-0 opacity-80"
         style={{
@@ -354,73 +450,57 @@ function StatsSlide({
       />
       <SlideLabel index="04" title="Impact" />
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center gap-14 px-4 sm:px-8">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center gap-8 px-4 sm:px-8 lg:gap-14">
         <motion.div
           style={{ opacity: statsFade, y: statsY }}
-          className="flex flex-col items-center gap-4 text-center"
+          className="flex flex-col items-center gap-4 text-center max-lg:!translate-y-0 max-lg:!opacity-100"
         >
           <span className="text-xs font-semibold tracking-[0.35em] text-amber-300/90 uppercase">
             A legacy in motion
           </span>
-          <h2 className="text-balance text-4xl leading-[1.05] font-semibold tracking-tight md:text-5xl">
+          <h2 className="text-balance text-3xl leading-[1.05] font-semibold tracking-tight sm:text-4xl md:text-5xl">
             One people. Endless milestones.
           </h2>
         </motion.div>
 
-        <div className="relative grid w-full grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-6">
-          <svg
+        <div className="relative grid w-full grid-cols-1 items-center gap-4 lg:grid-cols-2 lg:gap-6">
+          <ImpactFlowPath
+            id="impact-flow-h"
+            d={IMPACT_PATH_H}
+            pathProgress={pathProgress}
+            start={{ x: 60, y: 120 }}
+            end={{ x: 1040, y: 120 }}
             viewBox="0 0 1100 240"
             className="pointer-events-none absolute top-1/2 left-1/2 hidden h-48 -translate-x-1/2 -translate-y-1/2 lg:block"
-            fill="none"
-            aria-hidden
-          >
-            <defs>
-              <linearGradient id="impact-flow" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#f0b429" />
-                <stop offset="100%" stopColor="#d97706" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M60,120 C180,30 320,210 460,120 C600,30 740,210 880,120 C950,95 1010,100 1040,120"
-              stroke="#fcd34d"
-              strokeOpacity="0.18"
-              strokeWidth="2"
-              strokeDasharray="2 10"
-            />
-            <motion.path
-              d="M60,120 C180,30 320,210 460,120 C600,30 740,210 880,120 C950,95 1010,100 1040,120"
-              stroke="url(#impact-flow)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              style={{ pathLength: pathProgress }}
-            />
-            <motion.g style={{ opacity: pathProgress }}>
-              <circle cx="60" cy="120" r="5" fill="#fcd34d" />
-              <motion.circle
-                cx="1040"
-                cy="120"
-                r="7"
-                fill="#fbbf24"
-                animate={{ scale: [1, 1.7], opacity: [0.9, 0.2] }}
-                transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-              />
-            </motion.g>
-          </svg>
+          />
 
-          <motion.div style={{ opacity: statsFade, y: statsY }} className="flex flex-col items-center gap-3 text-center lg:items-start lg:text-left">
-            <span className="text-8xl leading-none font-bold tracking-tight md:text-9xl">5+</span>
-            <h3 className="text-xl font-semibold tracking-wide uppercase">Annual Events</h3>
+          <motion.div
+            style={{ opacity: statsFade, y: statsY }}
+            className="flex flex-col items-center gap-3 text-center max-lg:!translate-y-0 max-lg:!opacity-100 lg:items-start lg:text-left"
+          >
+            <span className="text-6xl leading-none font-bold tracking-tight sm:text-8xl md:text-9xl">5+</span>
+            <h3 className="text-lg font-semibold tracking-wide uppercase sm:text-xl">Annual Events</h3>
             <p className="max-w-xs text-pretty text-sm leading-relaxed text-white/60">
               Celebrating Idoma culture and achievements all year round.
             </p>
           </motion.div>
 
+          <ImpactFlowPath
+            id="impact-flow-v"
+            d={IMPACT_PATH_V}
+            pathProgress={pathProgress}
+            start={{ x: 40, y: 12 }}
+            end={{ x: 40, y: 328 }}
+            viewBox="0 0 80 340"
+            className="pointer-events-none h-36 w-12 justify-self-center lg:hidden"
+          />
+
           <motion.div
             style={{ opacity: statsFade, y: statsY }}
-            className="flex flex-col items-center gap-3 text-center lg:items-end lg:text-right"
+            className="flex flex-col items-center gap-3 text-center max-lg:!translate-y-0 max-lg:!opacity-100 lg:items-end lg:text-right"
           >
-            <span className="text-8xl leading-none font-bold tracking-tight md:text-9xl">1M+</span>
-            <h3 className="text-xl font-semibold tracking-wide uppercase">Community Members</h3>
+            <span className="text-6xl leading-none font-bold tracking-tight sm:text-8xl md:text-9xl">1M+</span>
+            <h3 className="text-lg font-semibold tracking-wide uppercase sm:text-xl">Community Members</h3>
             <p className="max-w-xs text-pretty text-sm leading-relaxed text-white/60">
               Connected through our shared cultural heritage.
             </p>
@@ -429,7 +509,7 @@ function StatsSlide({
 
         <motion.div
           style={{ opacity: hintFade }}
-          className="flex items-center gap-2 text-xs tracking-[0.35em] text-white/50 uppercase"
+          className="flex items-center gap-2 text-xs tracking-[0.35em] text-white/50 uppercase max-lg:!opacity-100"
         >
           Keep scrolling
           <motion.span

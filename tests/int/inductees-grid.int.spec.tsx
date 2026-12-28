@@ -55,9 +55,9 @@ describe('InducteesGrid', () => {
   it('renders all inductee names', () => {
     render(<InducteesGrid inductees={inductees} />)
 
-    expect(screen.getByText('HRH Agabaidu Ogiri Oko')).toBeTruthy()
-    expect(screen.getByText('Prelate Oliver Aba')).toBeTruthy()
-    expect(screen.getByText('Innocent 2Face Idibia')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'HRH Agabaidu Ogiri Oko' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Prelate Oliver Aba' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Innocent 2Face Idibia' })).toBeTruthy()
   })
 
   it('shows category badges on each card', () => {
@@ -79,9 +79,9 @@ describe('InducteesGrid', () => {
     await user.clear(searchInput)
     await user.type(searchInput, '2Face')
 
-    expect(screen.getByText('Innocent 2Face Idibia')).toBeTruthy()
-    expect(screen.queryByText('HRH Agabaidu Ogiri Oko')).toBeNull()
-    expect(screen.queryByText('Prelate Oliver Aba')).toBeNull()
+    expect(screen.getByRole('heading', { level: 3, name: 'Innocent 2Face Idibia' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { level: 3, name: 'HRH Agabaidu Ogiri Oko' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 3, name: 'Prelate Oliver Aba' })).toBeNull()
   })
 
   it('filters inductees by category', async () => {
@@ -92,9 +92,9 @@ describe('InducteesGrid', () => {
     const listbox = await screen.findByRole('listbox')
     await user.click(within(listbox).getByText('Pioneers of Noble Feats'))
 
-    expect(screen.getByText('Prelate Oliver Aba')).toBeTruthy()
-    expect(screen.queryByText('HRH Agabaidu Ogiri Oko')).toBeNull()
-    expect(screen.queryByText('Innocent 2Face Idibia')).toBeNull()
+    expect(screen.getByRole('heading', { level: 3, name: 'Prelate Oliver Aba' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { level: 3, name: 'HRH Agabaidu Ogiri Oko' })).toBeNull()
+    expect(screen.queryByRole('heading', { level: 3, name: 'Innocent 2Face Idibia' })).toBeNull()
   })
 
   it('shows empty state when no results match', async () => {
@@ -129,16 +129,16 @@ describe('InducteesGrid', () => {
 
     render(<InducteesGrid inductees={many} />)
 
-    expect(screen.getByText('Inductee 01')).toBeTruthy()
-    expect(screen.getByText('Inductee 10')).toBeTruthy()
-    expect(screen.queryByText('Inductee 11')).toBeNull()
+    expect(screen.getByRole('heading', { level: 3, name: 'Inductee 01' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Inductee 10' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { level: 3, name: 'Inductee 11' })).toBeNull()
     expect(screen.getByTestId('inductees-pagination')).toBeTruthy()
 
     await user.click(screen.getByRole('link', { name: 'Go to next page' }))
 
-    expect(screen.queryByText('Inductee 01')).toBeNull()
-    expect(screen.getByText('Inductee 11')).toBeTruthy()
-    expect(screen.getByText('Inductee 12')).toBeTruthy()
+    expect(screen.queryByRole('heading', { level: 3, name: 'Inductee 01' })).toBeNull()
+    expect(screen.getByRole('heading', { level: 3, name: 'Inductee 11' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Inductee 12' })).toBeTruthy()
   })
 
   it('opens a details dialog when an inductee card is clicked', async () => {
@@ -152,7 +152,16 @@ describe('InducteesGrid', () => {
     expect(within(dialog).getByRole('heading', { name: 'Prelate Oliver Aba' })).toBeTruthy()
     expect(within(dialog).getByText(/First Idoma Methodist Prelate/)).toBeTruthy()
     expect(
-      within(dialog).getByRole('button', { name: /Listen to biography of Prelate Oliver Aba/ }),
+      within(dialog).getByRole('button', { name: /Listen to bio of Prelate Oliver Aba/ }),
     ).toBeTruthy()
+  })
+
+  it('opens a details dialog from the Read more button', async () => {
+    render(<InducteesGrid inductees={inductees} />)
+
+    await user.click(screen.getByRole('button', { name: 'Read more about Prelate Oliver Aba' }))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('heading', { name: 'Prelate Oliver Aba' })).toBeTruthy()
   })
 })

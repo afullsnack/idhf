@@ -51,9 +51,7 @@ export default function EventCountdown({ endDate, label, className }: IEventCoun
     return Number.isNaN(time) ? null : time
   }, [endDate])
 
-  const [remaining, setRemaining] = useState<Remaining | null>(() =>
-    target === null ? null : getRemaining(target),
-  )
+  const [remaining, setRemaining] = useState<Remaining | null>(null)
 
   useEffect(() => {
     if (target === null) return
@@ -63,7 +61,16 @@ export default function EventCountdown({ endDate, label, className }: IEventCoun
     return () => clearInterval(id)
   }, [target])
 
-  if (target === null || remaining === null) return null
+  if (target === null) return null
+
+  if (remaining === null) {
+    return (
+      <div className={cn('flex flex-col items-center gap-3', className)} role="timer" aria-hidden>
+        {label ? <CountdownLabel>{label}</CountdownLabel> : null}
+        <div className="h-[4.75rem] md:h-[7.25rem]" />
+      </div>
+    )
+  }
 
   if (remaining.expired) {
     return (
