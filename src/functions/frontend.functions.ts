@@ -40,6 +40,11 @@ export async function getInductees(): Promise<Inductee[]> {
     depth: 1,
     pagination: false,
     limit: INDUCTEES_CAROUSEL_LIMIT,
+    where: {
+      _status: {
+        not_equals: 'draft',
+      },
+    },
   })
 
   return docs as Inductee[]
