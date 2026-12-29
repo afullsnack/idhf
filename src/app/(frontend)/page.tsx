@@ -1,6 +1,7 @@
 import AboutSection from '@/components/about-section'
 import EventsSection from '@/components/events-section'
 import HeroCarousel from '@/components/hero-carousel'
+import InductionHighlightsSection from '@/components/induction-highlights-section'
 import InauguralSection from '@/components/inaugural-section'
 import NewsLetterModal from '@/components/newletter-modal'
 import ValuesSection from '@/components/values-section'
@@ -24,6 +25,7 @@ export default async function HomePage() {
   return (
     <>
       <HeroCarousel slides={heroSlides} />
+      <InductionHighlightsSection />
       <AboutSection inductees={inductees} artifacts={artifacts} />
       <ValuesSection />
       {/* YouTube promo section intentionally skipped */}
