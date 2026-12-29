@@ -14,6 +14,29 @@ import { Logo } from "./frontend-nav";
 import { Separator } from "./ui/separator";
 import { useSubscribeToNewsletter } from "@/hooks/use-subscribe-to-newsletter";
 
+const SOCIAL_LINKS = [
+	{
+		title: "Facebook",
+		href: "https://facebook.com/idomahalloffame",
+		icon: FacebookIcon,
+	},
+	{
+		title: "Youtube",
+		href: "https://www.youtube.com/@IdomaHallOfFame",
+		icon: YoutubeIcon,
+	},
+	{
+		title: "Twitter",
+		href: "https://x.com/idomahalloffame",
+		icon: XIcon,
+	},
+	{
+		title: "Instagram",
+		href: "https://instagram.com/idomahalloffame",
+		icon: InstagramIcon,
+	},
+] as const;
+
 export function Footer() {
 	return (
 		<footer
@@ -57,13 +80,26 @@ export function Footer() {
 				</div>
 			</div>
 			<div className="relative mx-auto w-full max-w-5xl px-4">
+				<div className="flex items-center justify-center gap-3 border-x px-4 py-6 md:hidden">
+					{SOCIAL_LINKS.map(({ title, href, icon: Icon }) => (
+						<a
+							key={title}
+							aria-label={title}
+							className="flex size-16 items-center justify-center rounded-2xl bg-muted text-foreground no-underline! hover:bg-muted/80"
+							href={href}
+							target="_blank"
+						>
+							<Icon className="size-8" />
+						</a>
+					))}
+				</div>
 				<div className="relative grid grid-cols-1 border-x md:grid-cols-4 md:divide-x">
 					<div>
 						<SocialCard
-							className="border-t-0"
-							href="https://facebook.com/idomahalloffame"
+							className="hidden border-t-0 md:flex"
+							href={SOCIAL_LINKS[0].href}
 							icon={<FacebookIcon />}
-							title="Facebook"
+							title={SOCIAL_LINKS[0].title}
 						/>
 						<LinksGroup
 							links={[
@@ -77,7 +113,12 @@ export function Footer() {
 						/>
 					</div>
 					<div>
-						<SocialCard href="https://www.youtube.com/@IdomaHallOfFame" icon={<YoutubeIcon />} title="Youtube" />
+						<SocialCard
+							className="hidden md:flex"
+							href={SOCIAL_LINKS[1].href}
+							icon={<YoutubeIcon />}
+							title={SOCIAL_LINKS[1].title}
+						/>
 						<LinksGroup
 							links={[
 								{ title: "Find Inductees", href: "#" },
@@ -91,7 +132,12 @@ export function Footer() {
 					</div>
 
 					<div>
-						<SocialCard href="https://x.com/idomahalloffame" icon={<XIcon />} title="Twitter" />
+						<SocialCard
+							className="hidden md:flex"
+							href={SOCIAL_LINKS[2].href}
+							icon={<XIcon />}
+							title={SOCIAL_LINKS[2].title}
+						/>
 						<LinksGroup
 							links={[
 								{ title: "Physical Visit", href: "#" },
@@ -103,7 +149,12 @@ export function Footer() {
 						/>
 					</div>
 					<div>
-						<SocialCard href="https://instagram.com/idomahalloffame" icon={<InstagramIcon />} title="Instagram" />
+						<SocialCard
+							className="hidden md:flex"
+							href={SOCIAL_LINKS[3].href}
+							icon={<InstagramIcon />}
+							title={SOCIAL_LINKS[3].title}
+						/>
 						<LinksGroup
 							links={[
 								{ title: "Donate", href: "#" },
@@ -169,7 +220,7 @@ function SocialCard({
 			href={href}
 			target="_blank"
 		>
-			<span className="flex items-center gap-2 font-medium [&>svg]:size-3.5 [&>svg]:shrink-0">
+			<span className="flex items-center gap-2 font-medium [&>svg]:size-5 [&>svg]:shrink-0">
 				{icon}
 				{title}
 			</span>
